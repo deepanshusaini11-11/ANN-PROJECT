@@ -1,0 +1,1916 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": [],
+      "gpuType": "T4",
+      "authorship_tag": "ABX9TyP+l2LqvzFXXLtuBoYMoLsa",
+      "include_colab_link": true
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    },
+    "accelerator": "GPU"
+  },
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "view-in-github",
+        "colab_type": "text"
+      },
+      "source": [
+        "<a href=\"https://colab.research.google.com/github/deepanshusaini11-11/lstm-sentiment-analyzer-RNN-PROJECT/blob/main/Data%20to%20EDA%20to%20Machine%20Learning\" target=\"_parent\"><img src=\"https://colab.research.google.com/assets/colab-badge.svg\" alt=\"Open In Colab\"/></a>"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "metadata": {
+        "id": "QP0rv_TR6YhG"
+      },
+      "outputs": [],
+      "source": [
+        "import pandas as pd\n",
+        "import numpy as np\n",
+        "import matplotlib as plt\n",
+        "import seaborn as sns"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df = pd.read_csv('/content/SuperStoreOrdersnew.csv')"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "Gj1XsTc16jMC",
+        "outputId": "1acbae4c-960f-4c22-a853-5af5237808d0"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stderr",
+          "text": [
+            "/tmp/ipykernel_5019/2983516749.py:1: DtypeWarning: Columns (0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,19) have mixed types. Specify dtype option on import or set low_memory=False.\n",
+            "  df = pd.read_csv('/content/SuperStoreOrdersnew.csv')\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df.head()"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 206
+        },
+        "id": "sjciaS4u66pq",
+        "outputId": "6d07cf4c-64fa-41ae-fb85-feba9749bda6"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "        ship_mode      segment            state    country  market   region  \\\n",
+              "0  Standard Class     Consumer      Constantine    Algeria  Africa   Africa   \n",
+              "1  Standard Class     Consumer  New South Wales  Australia    APAC  Oceania   \n",
+              "2    Second Class     Consumer         Budapest    Hungary    EMEA     EMEA   \n",
+              "3    Second Class  Home Office        Stockholm     Sweden      EU    North   \n",
+              "4  Standard Class     Consumer  New South Wales  Australia    APAC  Oceania   \n",
+              "\n",
+              "         product_id         category sub_category  \\\n",
+              "0  OFF-TEN-10000025  Office Supplies      Storage   \n",
+              "1   OFF-SU-10000618  Office Supplies     Supplies   \n",
+              "2  OFF-TEN-10001585  Office Supplies      Storage   \n",
+              "3   OFF-PA-10001492  Office Supplies        Paper   \n",
+              "4   FUR-FU-10003447        Furniture  Furnishings   \n",
+              "\n",
+              "                  product_name sales  quantity  discount   profit  \\\n",
+              "0          Tenex Lockers, Blue   408       2.0       0.0  106.140   \n",
+              "1     Acme Trimmer, High Speed   120       3.0       0.1   36.036   \n",
+              "2      Tenex Box, Single Width    66       4.0       0.0   29.640   \n",
+              "3  Enermax Note Cards, Premium    45       3.0       0.5  -26.055   \n",
+              "4   Eldon Light Bulb, Duo Pack   114       5.0       0.1   37.770   \n",
+              "\n",
+              "   shipping_cost    year  \n",
+              "0          35.46  2011.0  \n",
+              "1           9.72  2011.0  \n",
+              "2           8.17  2011.0  \n",
+              "3           4.82  2011.0  \n",
+              "4           4.70  2011.0  "
+            ],
+            "text/html": [
+              "\n",
+              "  <div id=\"df-516ba1bf-b702-4c36-9130-49cda0c7e971\" class=\"colab-df-container\">\n",
+              "    <div>\n",
+              "<style scoped>\n",
+              "    .dataframe tbody tr th:only-of-type {\n",
+              "        vertical-align: middle;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe tbody tr th {\n",
+              "        vertical-align: top;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe thead th {\n",
+              "        text-align: right;\n",
+              "    }\n",
+              "</style>\n",
+              "<table border=\"1\" class=\"dataframe\">\n",
+              "  <thead>\n",
+              "    <tr style=\"text-align: right;\">\n",
+              "      <th></th>\n",
+              "      <th>ship_mode</th>\n",
+              "      <th>segment</th>\n",
+              "      <th>state</th>\n",
+              "      <th>country</th>\n",
+              "      <th>market</th>\n",
+              "      <th>region</th>\n",
+              "      <th>product_id</th>\n",
+              "      <th>category</th>\n",
+              "      <th>sub_category</th>\n",
+              "      <th>product_name</th>\n",
+              "      <th>sales</th>\n",
+              "      <th>quantity</th>\n",
+              "      <th>discount</th>\n",
+              "      <th>profit</th>\n",
+              "      <th>shipping_cost</th>\n",
+              "      <th>year</th>\n",
+              "    </tr>\n",
+              "  </thead>\n",
+              "  <tbody>\n",
+              "    <tr>\n",
+              "      <th>0</th>\n",
+              "      <td>Standard Class</td>\n",
+              "      <td>Consumer</td>\n",
+              "      <td>Constantine</td>\n",
+              "      <td>Algeria</td>\n",
+              "      <td>Africa</td>\n",
+              "      <td>Africa</td>\n",
+              "      <td>OFF-TEN-10000025</td>\n",
+              "      <td>Office Supplies</td>\n",
+              "      <td>Storage</td>\n",
+              "      <td>Tenex Lockers, Blue</td>\n",
+              "      <td>408</td>\n",
+              "      <td>2.0</td>\n",
+              "      <td>0.0</td>\n",
+              "      <td>106.140</td>\n",
+              "      <td>35.46</td>\n",
+              "      <td>2011.0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>1</th>\n",
+              "      <td>Standard Class</td>\n",
+              "      <td>Consumer</td>\n",
+              "      <td>New South Wales</td>\n",
+              "      <td>Australia</td>\n",
+              "      <td>APAC</td>\n",
+              "      <td>Oceania</td>\n",
+              "      <td>OFF-SU-10000618</td>\n",
+              "      <td>Office Supplies</td>\n",
+              "      <td>Supplies</td>\n",
+              "      <td>Acme Trimmer, High Speed</td>\n",
+              "      <td>120</td>\n",
+              "      <td>3.0</td>\n",
+              "      <td>0.1</td>\n",
+              "      <td>36.036</td>\n",
+              "      <td>9.72</td>\n",
+              "      <td>2011.0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>2</th>\n",
+              "      <td>Second Class</td>\n",
+              "      <td>Consumer</td>\n",
+              "      <td>Budapest</td>\n",
+              "      <td>Hungary</td>\n",
+              "      <td>EMEA</td>\n",
+              "      <td>EMEA</td>\n",
+              "      <td>OFF-TEN-10001585</td>\n",
+              "      <td>Office Supplies</td>\n",
+              "      <td>Storage</td>\n",
+              "      <td>Tenex Box, Single Width</td>\n",
+              "      <td>66</td>\n",
+              "      <td>4.0</td>\n",
+              "      <td>0.0</td>\n",
+              "      <td>29.640</td>\n",
+              "      <td>8.17</td>\n",
+              "      <td>2011.0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>3</th>\n",
+              "      <td>Second Class</td>\n",
+              "      <td>Home Office</td>\n",
+              "      <td>Stockholm</td>\n",
+              "      <td>Sweden</td>\n",
+              "      <td>EU</td>\n",
+              "      <td>North</td>\n",
+              "      <td>OFF-PA-10001492</td>\n",
+              "      <td>Office Supplies</td>\n",
+              "      <td>Paper</td>\n",
+              "      <td>Enermax Note Cards, Premium</td>\n",
+              "      <td>45</td>\n",
+              "      <td>3.0</td>\n",
+              "      <td>0.5</td>\n",
+              "      <td>-26.055</td>\n",
+              "      <td>4.82</td>\n",
+              "      <td>2011.0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>4</th>\n",
+              "      <td>Standard Class</td>\n",
+              "      <td>Consumer</td>\n",
+              "      <td>New South Wales</td>\n",
+              "      <td>Australia</td>\n",
+              "      <td>APAC</td>\n",
+              "      <td>Oceania</td>\n",
+              "      <td>FUR-FU-10003447</td>\n",
+              "      <td>Furniture</td>\n",
+              "      <td>Furnishings</td>\n",
+              "      <td>Eldon Light Bulb, Duo Pack</td>\n",
+              "      <td>114</td>\n",
+              "      <td>5.0</td>\n",
+              "      <td>0.1</td>\n",
+              "      <td>37.770</td>\n",
+              "      <td>4.70</td>\n",
+              "      <td>2011.0</td>\n",
+              "    </tr>\n",
+              "  </tbody>\n",
+              "</table>\n",
+              "</div>\n",
+              "    <div class=\"colab-df-buttons\">\n",
+              "\n",
+              "  <div class=\"colab-df-container\">\n",
+              "    <button class=\"colab-df-convert\" onclick=\"convertToInteractive('df-516ba1bf-b702-4c36-9130-49cda0c7e971')\"\n",
+              "            title=\"Convert this dataframe to an interactive table.\"\n",
+              "            style=\"display:none;\">\n",
+              "\n",
+              "  <svg xmlns=\"http://www.w3.org/2000/svg\" height=\"24px\" viewBox=\"0 -960 960 960\">\n",
+              "    <path d=\"M120-120v-720h720v720H120Zm60-500h600v-160H180v160Zm220 220h160v-160H400v160Zm0 220h160v-160H400v160ZM180-400h160v-160H180v160Zm440 0h160v-160H620v160ZM180-180h160v-160H180v160Zm440 0h160v-160H620v160Z\"/>\n",
+              "  </svg>\n",
+              "    </button>\n",
+              "\n",
+              "  <style>\n",
+              "    .colab-df-container {\n",
+              "      display:flex;\n",
+              "      gap: 12px;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-convert {\n",
+              "      background-color: #E8F0FE;\n",
+              "      border: none;\n",
+              "      border-radius: 50%;\n",
+              "      cursor: pointer;\n",
+              "      display: none;\n",
+              "      fill: #1967D2;\n",
+              "      height: 32px;\n",
+              "      padding: 0 0 0 0;\n",
+              "      width: 32px;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-convert:hover {\n",
+              "      background-color: #E2EBFA;\n",
+              "      box-shadow: 0px 1px 2px rgba(60, 64, 67, 0.3), 0px 1px 3px 1px rgba(60, 64, 67, 0.15);\n",
+              "      fill: #174EA6;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-buttons div {\n",
+              "      margin-bottom: 4px;\n",
+              "    }\n",
+              "\n",
+              "    [theme=dark] .colab-df-convert {\n",
+              "      background-color: #3B4455;\n",
+              "      fill: #D2E3FC;\n",
+              "    }\n",
+              "\n",
+              "    [theme=dark] .colab-df-convert:hover {\n",
+              "      background-color: #434B5C;\n",
+              "      box-shadow: 0px 1px 3px 1px rgba(0, 0, 0, 0.15);\n",
+              "      filter: drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.3));\n",
+              "      fill: #FFFFFF;\n",
+              "    }\n",
+              "  </style>\n",
+              "\n",
+              "    <script>\n",
+              "      const buttonEl =\n",
+              "        document.querySelector('#df-516ba1bf-b702-4c36-9130-49cda0c7e971 button.colab-df-convert');\n",
+              "      buttonEl.style.display =\n",
+              "        google.colab.kernel.accessAllowed ? 'block' : 'none';\n",
+              "\n",
+              "      async function convertToInteractive(key) {\n",
+              "        const element = document.querySelector('#df-516ba1bf-b702-4c36-9130-49cda0c7e971');\n",
+              "        const dataTable =\n",
+              "          await google.colab.kernel.invokeFunction('convertToInteractive',\n",
+              "                                                    [key], {});\n",
+              "        if (!dataTable) return;\n",
+              "\n",
+              "        const docLinkHtml = 'Like what you see? Visit the ' +\n",
+              "          '<a target=\"_blank\" href=https://colab.research.google.com/notebooks/data_table.ipynb>data table notebook</a>'\n",
+              "          + ' to learn more about interactive tables.';\n",
+              "        element.innerHTML = '';\n",
+              "        dataTable['output_type'] = 'display_data';\n",
+              "        await google.colab.output.renderOutput(dataTable, element);\n",
+              "        const docLink = document.createElement('div');\n",
+              "        docLink.innerHTML = docLinkHtml;\n",
+              "        element.appendChild(docLink);\n",
+              "      }\n",
+              "    </script>\n",
+              "  </div>\n",
+              "\n",
+              "\n",
+              "    </div>\n",
+              "  </div>\n"
+            ],
+            "application/vnd.google.colaboratory.intrinsic+json": {
+              "type": "dataframe",
+              "variable_name": "df",
+              "summary": "{\n  \"name\": \"df\",\n  \"rows\": 14307,\n  \"fields\": [\n    {\n      \"column\": \"ship_mode\",\n      \"properties\": {\n        \"dtype\": \"category\",\n        \"num_unique_values\": 4,\n        \"samples\": [\n          \"Second Class\",\n          \"First Class\",\n          \"Standard Class\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"segment\",\n      \"properties\": {\n        \"dtype\": \"category\",\n        \"num_unique_values\": 3,\n        \"samples\": [\n          \"Consumer\",\n          \"Home Office\",\n          \"Corporate\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"state\",\n      \"properties\": {\n        \"dtype\": \"category\",\n        \"num_unique_values\": 838,\n        \"samples\": [\n          \"Tehran\",\n          \"Saarland\",\n          \"Eastern Cape\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"country\",\n      \"properties\": {\n        \"dtype\": \"category\",\n        \"num_unique_values\": 136,\n        \"samples\": [\n          \"Poland\",\n          \"Zambia\",\n          \"Benin\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"market\",\n      \"properties\": {\n        \"dtype\": \"category\",\n        \"num_unique_values\": 7,\n        \"samples\": [\n          \"Africa\",\n          \"APAC\",\n          \"LATAM\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"region\",\n      \"properties\": {\n        \"dtype\": \"category\",\n        \"num_unique_values\": 13,\n        \"samples\": [\n          \"West\",\n          \"North Asia\",\n          \"Africa\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"product_id\",\n      \"properties\": {\n        \"dtype\": \"string\",\n        \"num_unique_values\": 7260,\n        \"samples\": [\n          \"OFF-AR-10002419\",\n          \"OFF-FA-10000700\",\n          \"OFF-ELD-10002279\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"category\",\n      \"properties\": {\n        \"dtype\": \"category\",\n        \"num_unique_values\": 3,\n        \"samples\": [\n          \"Office Supplies\",\n          \"Furniture\",\n          \"Technology\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"sub_category\",\n      \"properties\": {\n        \"dtype\": \"category\",\n        \"num_unique_values\": 17,\n        \"samples\": [\n          \"Storage\",\n          \"Supplies\",\n          \"Appliances\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"product_name\",\n      \"properties\": {\n        \"dtype\": \"category\",\n        \"num_unique_values\": 3332,\n        \"samples\": [\n          \"Advantus Light Bulb, Black\",\n          \"Multi-Use Personal File Cart and Caster Set, Three Stacking Bins\",\n          \"Apple Headset, Cordless\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"sales\",\n      \"properties\": {\n        \"dtype\": \"category\",\n        \"num_unique_values\": 1470,\n        \"samples\": [\n          \"329\",\n          \"67\",\n          \"2,617\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"quantity\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 2.2639641773333112,\n        \"min\": 1.0,\n        \"max\": 14.0,\n        \"num_unique_values\": 14,\n        \"samples\": [\n          10.0,\n          12.0,\n          2.0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"discount\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 0.2156847723792038,\n        \"min\": 0.0,\n        \"max\": 0.85,\n        \"num_unique_values\": 27,\n        \"samples\": [\n          0.6,\n          0.7,\n          0.2\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"profit\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 166.92609330826687,\n        \"min\": -3701.8928,\n        \"max\": 4630.4755,\n        \"num_unique_values\": 9453,\n        \"samples\": [\n          23.97,\n          46.0,\n          -13.0152\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"shipping_cost\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 60.068124672655394,\n        \"min\": 0.0,\n        \"max\": 933.57,\n        \"num_unique_values\": 5163,\n        \"samples\": [\n          24.44,\n          6.85,\n          15.93\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"year\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 0.4831099232642599,\n        \"min\": 2011.0,\n        \"max\": 2012.0,\n        \"num_unique_values\": 2,\n        \"samples\": [\n          2012.0,\n          2011.0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    }\n  ]\n}"
+            }
+          },
+          "metadata": {},
+          "execution_count": 23
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df = df.drop(columns=[\n",
+        "    'order_id',\n",
+        "    'order_date',\n",
+        "    'ship_date',\n",
+        "    'customer_name',\n",
+        "    'order_date',\n",
+        "    'ship_date',\n",
+        "    'order_priority'\n",
+        "], errors='ignore')"
+      ],
+      "metadata": {
+        "id": "zMGJRizO7CXx"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df.isnull().sum()"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 586
+        },
+        "id": "Xf4mYgQc7HQd",
+        "outputId": "33c0cb80-f30c-4a04-9b2b-b661f9a32f62"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "ship_mode        0\n",
+              "segment          0\n",
+              "state            0\n",
+              "country          0\n",
+              "market           0\n",
+              "region           0\n",
+              "product_id       0\n",
+              "category         0\n",
+              "sub_category     0\n",
+              "product_name     0\n",
+              "sales            0\n",
+              "quantity         0\n",
+              "discount         0\n",
+              "profit           0\n",
+              "shipping_cost    0\n",
+              "year             0\n",
+              "dtype: int64"
+            ],
+            "text/html": [
+              "<div>\n",
+              "<style scoped>\n",
+              "    .dataframe tbody tr th:only-of-type {\n",
+              "        vertical-align: middle;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe tbody tr th {\n",
+              "        vertical-align: top;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe thead th {\n",
+              "        text-align: right;\n",
+              "    }\n",
+              "</style>\n",
+              "<table border=\"1\" class=\"dataframe\">\n",
+              "  <thead>\n",
+              "    <tr style=\"text-align: right;\">\n",
+              "      <th></th>\n",
+              "      <th>0</th>\n",
+              "    </tr>\n",
+              "  </thead>\n",
+              "  <tbody>\n",
+              "    <tr>\n",
+              "      <th>ship_mode</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>segment</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>state</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>country</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>market</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>region</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>product_id</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>category</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>sub_category</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>product_name</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>sales</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>quantity</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>discount</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>profit</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>shipping_cost</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>year</th>\n",
+              "      <td>0</td>\n",
+              "    </tr>\n",
+              "  </tbody>\n",
+              "</table>\n",
+              "</div><br><label><b>dtype:</b> int64</label>"
+            ]
+          },
+          "metadata": {},
+          "execution_count": 21
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df.isnull().sum().sum()"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "GVZMSUH-7cyY",
+        "outputId": "cbc127db-807d-40c0-978b-2d6fcab1f051"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "np.int64(0)"
+            ]
+          },
+          "metadata": {},
+          "execution_count": 20
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df.dropna(inplace=True)"
+      ],
+      "metadata": {
+        "id": "ubxsCxJ27k3h"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df.isnull().sum().sum()"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "RLiB-H5u7sAA",
+        "outputId": "dd94d050-be7a-4ff7-d7eb-20da3d589393"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "np.int64(0)"
+            ]
+          },
+          "metadata": {},
+          "execution_count": 18
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df.describe()"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 300
+        },
+        "id": "TXQ2y9Rg7t_g",
+        "outputId": "af7b9a08-b9b6-4c67-a5d9-1a6abb29f4ff"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "           quantity      discount        profit  shipping_cost          year\n",
+              "count  14307.000000  14307.000000  14307.000000   14307.000000  14307.000000\n",
+              "mean       3.463689      0.146180     28.574476      26.856436   2011.371077\n",
+              "std        2.263964      0.215685    166.926093      60.068125      0.483110\n",
+              "min        1.000000      0.000000  -3701.892800       0.000000   2011.000000\n",
+              "25%        2.000000      0.000000      0.000000       2.620000   2011.000000\n",
+              "50%        3.000000      0.000000      9.072000       7.790000   2011.000000\n",
+              "75%        5.000000      0.200000     36.640000      24.130000   2012.000000\n",
+              "max       14.000000      0.850000   4630.475500     933.570000   2012.000000"
+            ],
+            "text/html": [
+              "\n",
+              "  <div id=\"df-57c1a870-4f93-4b40-b8c4-236323749598\" class=\"colab-df-container\">\n",
+              "    <div>\n",
+              "<style scoped>\n",
+              "    .dataframe tbody tr th:only-of-type {\n",
+              "        vertical-align: middle;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe tbody tr th {\n",
+              "        vertical-align: top;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe thead th {\n",
+              "        text-align: right;\n",
+              "    }\n",
+              "</style>\n",
+              "<table border=\"1\" class=\"dataframe\">\n",
+              "  <thead>\n",
+              "    <tr style=\"text-align: right;\">\n",
+              "      <th></th>\n",
+              "      <th>quantity</th>\n",
+              "      <th>discount</th>\n",
+              "      <th>profit</th>\n",
+              "      <th>shipping_cost</th>\n",
+              "      <th>year</th>\n",
+              "    </tr>\n",
+              "  </thead>\n",
+              "  <tbody>\n",
+              "    <tr>\n",
+              "      <th>count</th>\n",
+              "      <td>14307.000000</td>\n",
+              "      <td>14307.000000</td>\n",
+              "      <td>14307.000000</td>\n",
+              "      <td>14307.000000</td>\n",
+              "      <td>14307.000000</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>mean</th>\n",
+              "      <td>3.463689</td>\n",
+              "      <td>0.146180</td>\n",
+              "      <td>28.574476</td>\n",
+              "      <td>26.856436</td>\n",
+              "      <td>2011.371077</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>std</th>\n",
+              "      <td>2.263964</td>\n",
+              "      <td>0.215685</td>\n",
+              "      <td>166.926093</td>\n",
+              "      <td>60.068125</td>\n",
+              "      <td>0.483110</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>min</th>\n",
+              "      <td>1.000000</td>\n",
+              "      <td>0.000000</td>\n",
+              "      <td>-3701.892800</td>\n",
+              "      <td>0.000000</td>\n",
+              "      <td>2011.000000</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>25%</th>\n",
+              "      <td>2.000000</td>\n",
+              "      <td>0.000000</td>\n",
+              "      <td>0.000000</td>\n",
+              "      <td>2.620000</td>\n",
+              "      <td>2011.000000</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>50%</th>\n",
+              "      <td>3.000000</td>\n",
+              "      <td>0.000000</td>\n",
+              "      <td>9.072000</td>\n",
+              "      <td>7.790000</td>\n",
+              "      <td>2011.000000</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>75%</th>\n",
+              "      <td>5.000000</td>\n",
+              "      <td>0.200000</td>\n",
+              "      <td>36.640000</td>\n",
+              "      <td>24.130000</td>\n",
+              "      <td>2012.000000</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>max</th>\n",
+              "      <td>14.000000</td>\n",
+              "      <td>0.850000</td>\n",
+              "      <td>4630.475500</td>\n",
+              "      <td>933.570000</td>\n",
+              "      <td>2012.000000</td>\n",
+              "    </tr>\n",
+              "  </tbody>\n",
+              "</table>\n",
+              "</div>\n",
+              "    <div class=\"colab-df-buttons\">\n",
+              "\n",
+              "  <div class=\"colab-df-container\">\n",
+              "    <button class=\"colab-df-convert\" onclick=\"convertToInteractive('df-57c1a870-4f93-4b40-b8c4-236323749598')\"\n",
+              "            title=\"Convert this dataframe to an interactive table.\"\n",
+              "            style=\"display:none;\">\n",
+              "\n",
+              "  <svg xmlns=\"http://www.w3.org/2000/svg\" height=\"24px\" viewBox=\"0 -960 960 960\">\n",
+              "    <path d=\"M120-120v-720h720v720H120Zm60-500h600v-160H180v160Zm220 220h160v-160H400v160Zm0 220h160v-160H400v160ZM180-400h160v-160H180v160Zm440 0h160v-160H620v160ZM180-180h160v-160H180v160Zm440 0h160v-160H620v160Z\"/>\n",
+              "  </svg>\n",
+              "    </button>\n",
+              "\n",
+              "  <style>\n",
+              "    .colab-df-container {\n",
+              "      display:flex;\n",
+              "      gap: 12px;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-convert {\n",
+              "      background-color: #E8F0FE;\n",
+              "      border: none;\n",
+              "      border-radius: 50%;\n",
+              "      cursor: pointer;\n",
+              "      display: none;\n",
+              "      fill: #1967D2;\n",
+              "      height: 32px;\n",
+              "      padding: 0 0 0 0;\n",
+              "      width: 32px;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-convert:hover {\n",
+              "      background-color: #E2EBFA;\n",
+              "      box-shadow: 0px 1px 2px rgba(60, 64, 67, 0.3), 0px 1px 3px 1px rgba(60, 64, 67, 0.15);\n",
+              "      fill: #174EA6;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-buttons div {\n",
+              "      margin-bottom: 4px;\n",
+              "    }\n",
+              "\n",
+              "    [theme=dark] .colab-df-convert {\n",
+              "      background-color: #3B4455;\n",
+              "      fill: #D2E3FC;\n",
+              "    }\n",
+              "\n",
+              "    [theme=dark] .colab-df-convert:hover {\n",
+              "      background-color: #434B5C;\n",
+              "      box-shadow: 0px 1px 3px 1px rgba(0, 0, 0, 0.15);\n",
+              "      filter: drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.3));\n",
+              "      fill: #FFFFFF;\n",
+              "    }\n",
+              "  </style>\n",
+              "\n",
+              "    <script>\n",
+              "      const buttonEl =\n",
+              "        document.querySelector('#df-57c1a870-4f93-4b40-b8c4-236323749598 button.colab-df-convert');\n",
+              "      buttonEl.style.display =\n",
+              "        google.colab.kernel.accessAllowed ? 'block' : 'none';\n",
+              "\n",
+              "      async function convertToInteractive(key) {\n",
+              "        const element = document.querySelector('#df-57c1a870-4f93-4b40-b8c4-236323749598');\n",
+              "        const dataTable =\n",
+              "          await google.colab.kernel.invokeFunction('convertToInteractive',\n",
+              "                                                    [key], {});\n",
+              "        if (!dataTable) return;\n",
+              "\n",
+              "        const docLinkHtml = 'Like what you see? Visit the ' +\n",
+              "          '<a target=\"_blank\" href=https://colab.research.google.com/notebooks/data_table.ipynb>data table notebook</a>'\n",
+              "          + ' to learn more about interactive tables.';\n",
+              "        element.innerHTML = '';\n",
+              "        dataTable['output_type'] = 'display_data';\n",
+              "        await google.colab.output.renderOutput(dataTable, element);\n",
+              "        const docLink = document.createElement('div');\n",
+              "        docLink.innerHTML = docLinkHtml;\n",
+              "        element.appendChild(docLink);\n",
+              "      }\n",
+              "    </script>\n",
+              "  </div>\n",
+              "\n",
+              "\n",
+              "    </div>\n",
+              "  </div>\n"
+            ],
+            "application/vnd.google.colaboratory.intrinsic+json": {
+              "type": "dataframe",
+              "summary": "{\n  \"name\": \"df\",\n  \"rows\": 8,\n  \"fields\": [\n    {\n      \"column\": \"quantity\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 5056.738034405469,\n        \"min\": 1.0,\n        \"max\": 14307.0,\n        \"num_unique_values\": 8,\n        \"samples\": [\n          3.4636891032361783,\n          3.0,\n          14307.0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"discount\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 5058.217057001814,\n        \"min\": 0.0,\n        \"max\": 14307.0,\n        \"num_unique_values\": 6,\n        \"samples\": [\n          14307.0,\n          0.1461796323478018,\n          0.85\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"profit\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 5476.237880859875,\n        \"min\": -3701.8928,\n        \"max\": 14307.0,\n        \"num_unique_values\": 8,\n        \"samples\": [\n          28.574476136157127,\n          9.072,\n          14307.0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"shipping_cost\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 5015.230630896885,\n        \"min\": 0.0,\n        \"max\": 14307.0,\n        \"num_unique_values\": 8,\n        \"samples\": [\n          26.856436010344584,\n          7.79,\n          14307.0\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"year\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 4504.026822606523,\n        \"min\": 0.4831099232642599,\n        \"max\": 14307.0,\n        \"num_unique_values\": 5,\n        \"samples\": [\n          2011.3710770951282,\n          2012.0,\n          0.4831099232642599\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    }\n  ]\n}"
+            }
+          },
+          "metadata": {},
+          "execution_count": 17
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df.info()"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "NiaJSw4n7zog",
+        "outputId": "ae114b9e-df6c-4979-a3a6-419412775efb"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "<class 'pandas.core.frame.DataFrame'>\n",
+            "Index: 14307 entries, 0 to 14306\n",
+            "Data columns (total 16 columns):\n",
+            " #   Column         Non-Null Count  Dtype  \n",
+            "---  ------         --------------  -----  \n",
+            " 0   ship_mode      14307 non-null  object \n",
+            " 1   segment        14307 non-null  object \n",
+            " 2   state          14307 non-null  object \n",
+            " 3   country        14307 non-null  object \n",
+            " 4   market         14307 non-null  object \n",
+            " 5   region         14307 non-null  object \n",
+            " 6   product_id     14307 non-null  object \n",
+            " 7   category       14307 non-null  object \n",
+            " 8   sub_category   14307 non-null  object \n",
+            " 9   product_name   14307 non-null  object \n",
+            " 10  sales          14307 non-null  object \n",
+            " 11  quantity       14307 non-null  float64\n",
+            " 12  discount       14307 non-null  float64\n",
+            " 13  profit         14307 non-null  float64\n",
+            " 14  shipping_cost  14307 non-null  float64\n",
+            " 15  year           14307 non-null  float64\n",
+            "dtypes: float64(5), object(11)\n",
+            "memory usage: 1.9+ MB\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "def data_quality_check(df):\n",
+        "    quality_report = {\n",
+        "        'total_records': len(df),\n",
+        "        'duplicate_rows': df.duplicated().sum(),\n",
+        "        'missing_values': df.isnull().sum().to_dict(),\n",
+        "\n",
+        "        # Invalid numeric checks\n",
+        "        'invalid_sales': pd.to_numeric(df['sales'], errors='coerce').isnull().sum(),\n",
+        "        'invalid_quantity': (df['quantity'] < 0).sum(),\n",
+        "        'invalid_discount': ((df['discount'] < 0) | (df['discount'] > 1)).sum(),\n",
+        "        'invalid_profit': df['profit'].isnull().sum(),\n",
+        "        'invalid_shipping_cost': (df['shipping_cost'] < 0).sum(),\n",
+        "\n",
+        "        # Invalid year check\n",
+        "        'invalid_year': ((df['year'] < 2000) | (df['year'] > 2030)).sum(),\n",
+        "\n",
+        "        # Empty string checks for object columns\n",
+        "        'empty_ship_mode': (df['ship_mode'].str.strip() == '').sum(),\n",
+        "        'empty_segment': (df['segment'].str.strip() == '').sum(),\n",
+        "        'empty_state': (df['state'].str.strip() == '').sum(),\n",
+        "        'empty_product_name': (df['product_name'].str.strip() == '').sum()\n",
+        "    }\n",
+        "\n",
+        "    return quality_report"
+      ],
+      "metadata": {
+        "id": "XhsO2CB372V5"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "quality_report = data_quality_check(df)\n",
+        "print(quality_report)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "GtJJ9uYn9QA7",
+        "outputId": "e88353c2-2dca-45ee-e848-a50a27bdcb9b"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "{'total_records': 14307, 'duplicate_rows': np.int64(0), 'missing_values': {'ship_mode': 0, 'segment': 0, 'state': 0, 'country': 0, 'market': 0, 'region': 0, 'product_id': 0, 'category': 0, 'sub_category': 0, 'product_name': 0, 'sales': 0, 'quantity': 0, 'discount': 0, 'profit': 0, 'shipping_cost': 0, 'year': 0}, 'invalid_sales': np.int64(734), 'invalid_quantity': np.int64(0), 'invalid_discount': np.int64(0), 'invalid_profit': np.int64(0), 'invalid_shipping_cost': np.int64(0), 'invalid_year': np.int64(0), 'empty_ship_mode': np.int64(0), 'empty_segment': np.int64(0), 'empty_state': np.int64(0), 'empty_product_name': np.int64(0)}\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df_clean = df.copy()\n",
+        "initial_count = len(df_clean)\n",
+        "\n",
+        "df_clean = df_clean.drop_duplicates(\n",
+        "    subset=['quantity', 'sales', 'ship_mode', 'segment', 'country', 'region', 'profit', 'category', 'sub_category', 'product_name', 'discount', 'shipping_cost'],\n",
+        "    keep='first'\n",
+        ")\n",
+        "\n",
+        "duplicates_removed = initial_count - len(df_clean)\n",
+        "print(f\"Duplicates removed: {duplicates_removed}\")"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "DIFQIvbp975c",
+        "outputId": "df3930f1-d767-4385-8ddd-277d619a2b86"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Duplicates removed: 1\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "text_cols = [\n",
+        "    'ship_mode', 'segment', 'state', 'country',\n",
+        "    'market', 'region', 'product_id',\n",
+        "    'category', 'sub_category', 'product_name'\n",
+        "]\n",
+        "\n",
+        "for col in text_cols:\n",
+        "    df_clean[col] = df_clean[col].astype(str).str.strip()\n",
+        "\n",
+        "# Apply title case where appropriate\n",
+        "df_clean['ship_mode'] = df_clean['ship_mode'].str.title()\n",
+        "df_clean['segment'] = df_clean['segment'].str.title()\n",
+        "df_clean['state'] = df_clean['state'].str.title()\n",
+        "df_clean['country'] = df_clean['country'].str.title()\n",
+        "df_clean['market'] = df_clean['market'].str.title()\n",
+        "df_clean['region'] = df_clean['region'].str.title()\n",
+        "df_clean['category'] = df_clean['category'].str.title()\n",
+        "df_clean['sub_category'] = df_clean['sub_category'].str.title()\n",
+        "\n",
+        "# Keep product_name as is (optional: title case if needed)\n",
+        "df_clean['product_name'] = df_clean['product_name'].str.strip()\n",
+        "\n",
+        "# product_id usually uppercase\n",
+        "df_clean['product_id'] = df_clean['product_id'].str.upper()\n",
+        "\n",
+        "# Preview cleaned data\n",
+        "print(df_clean[['ship_mode', 'segment', 'state', 'product_name']].head())"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "UYj0uiZA-Qoj",
+        "outputId": "01723b8f-871c-4544-a588-3e942870701b"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "        ship_mode      segment            state                 product_name\n",
+            "0  Standard Class     Consumer      Constantine          Tenex Lockers, Blue\n",
+            "1  Standard Class     Consumer  New South Wales     Acme Trimmer, High Speed\n",
+            "2    Second Class     Consumer         Budapest      Tenex Box, Single Width\n",
+            "3    Second Class  Home Office        Stockholm  Enermax Note Cards, Premium\n",
+            "4  Standard Class     Consumer  New South Wales   Eldon Light Bulb, Duo Pack\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# For categorical columns\n",
+        "df_clean['ship_mode'] = df_clean['ship_mode'].fillna('Unknown')\n",
+        "df_clean['segment'] = df_clean['segment'].fillna('Unknown')\n",
+        "df_clean['state'] = df_clean['state'].fillna('Unknown')\n",
+        "df_clean['country'] = df_clean['country'].fillna('Unknown')\n",
+        "df_clean['market'] = df_clean['market'].fillna('Unknown')\n",
+        "df_clean['region'] = df_clean['region'].fillna('Unknown')\n",
+        "df_clean['category'] = df_clean['category'].fillna('Unknown')\n",
+        "df_clean['sub_category'] = df_clean['sub_category'].fillna('Unknown')\n",
+        "df_clean['product_name'] = df_clean['product_name'].fillna('Unknown')\n",
+        "df_clean['product_id'] = df_clean['product_id'].fillna('Unknown')\n",
+        "\n",
+        "# For numeric columns\n",
+        "df_clean['sales'] = pd.to_numeric(df_clean['sales'], errors='coerce')\n",
+        "df_clean['sales'] = df_clean['sales'].fillna(0)\n",
+        "\n",
+        "df_clean['quantity'] = df_clean['quantity'].fillna(0)\n",
+        "df_clean['discount'] = df_clean['discount'].fillna(0)\n",
+        "df_clean['profit'] = df_clean['profit'].fillna(0)\n",
+        "df_clean['shipping_cost'] = df_clean['shipping_cost'].fillna(0)\n",
+        "df_clean['year'] = df_clean['year'].fillna(0)\n",
+        "\n",
+        "# Summary of remaining missing values\n",
+        "missing_summary = df_clean.isnull().sum()\n",
+        "print(f\"Remaining nulls:\\n{missing_summary}\")\n"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "6qinqmTq_oYM",
+        "outputId": "1d5f6e27-fafa-41d9-d12a-6e9a7da89b76"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Remaining nulls:\n",
+            "ship_mode        0\n",
+            "segment          0\n",
+            "state            0\n",
+            "country          0\n",
+            "market           0\n",
+            "region           0\n",
+            "product_id       0\n",
+            "category         0\n",
+            "sub_category     0\n",
+            "product_name     0\n",
+            "sales            0\n",
+            "quantity         0\n",
+            "discount         0\n",
+            "profit           0\n",
+            "shipping_cost    0\n",
+            "year             0\n",
+            "dtype: int64\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df_clean['data_quality_flag'] = np.where(\n",
+        "    (df_clean['sales'] == 0) |\n",
+        "    (df_clean['quantity'] == 0) |\n",
+        "    (df_clean['profit'] == 0),\n",
+        "    'Incomplete',\n",
+        "    'Complete'\n",
+        ")"
+      ],
+      "metadata": {
+        "id": "02tlm7ddBrPT"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "quality_percent = df_clean['data_quality_flag'].value_counts(normalize=True) * 100\n",
+        "\n",
+        "print(\"\\nData quality (%) distribution:\")\n",
+        "print(quality_percent)\n",
+        "\n"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "O3lAsPjGALUS",
+        "outputId": "f569c42c-6a16-4f85-b2bd-9d54293d4186"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "\n",
+            "Data quality (%) distribution:\n",
+            "data_quality_flag\n",
+            "Complete      93.729904\n",
+            "Incomplete     6.270096\n",
+            "Name: proportion, dtype: float64\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "quality_distribution = df_clean['data_quality_flag'].value_counts()"
+      ],
+      "metadata": {
+        "id": "HCm8EaOACFH0"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "print(\"\\n--- DATA CLEANING SUMMARY ---\")\n",
+        "print(f\"Original records: {len(df)}\")\n",
+        "print(f\"Clean records: {len(df_clean)}\")\n",
+        "print(f\"Records removed: {len(df) - len(df_clean)}\")\n",
+        "print(f\"Data quality distribution:\\n{quality_distribution}\")"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "3S6wsYmZBtSi",
+        "outputId": "d7bdaefa-6717-44b7-f0ad-f0563470a536"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "\n",
+            "--- DATA CLEANING SUMMARY ---\n",
+            "Original records: 14307\n",
+            "Clean records: 14306\n",
+            "Records removed: 1\n",
+            "Data quality distribution:\n",
+            "data_quality_flag\n",
+            "Complete      13409\n",
+            "Incomplete      897\n",
+            "Name: count, dtype: int64\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "quality_percent = df_clean['data_quality_flag'].value_counts(normalize=True) * 100\n",
+        "print(quality_percent)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "r2YzWHJiCG8S",
+        "outputId": "13c3bf1f-5819-4ce0-e01e-067e7f8fa6bf"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "data_quality_flag\n",
+            "Complete      93.729904\n",
+            "Incomplete     6.270096\n",
+            "Name: proportion, dtype: float64\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "**EDA HAS BEEN COMPLETE WITH 7 STEP **"
+      ],
+      "metadata": {
+        "id": "nUl8EDlECfVC"
+      }
+    },
+    {
+      "cell_type": "markdown",
+      "source": [
+        "**NOW ML GOING TO BE APPLY**"
+      ],
+      "metadata": {
+        "id": "WWnERVzDCr5K"
+      }
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df[\"sales\"] = (\n",
+        "    df[\"sales\"]\n",
+        "    .str.replace(',', '', regex=False)   # remove commas\n",
+        "    .pipe(pd.to_numeric, errors='coerce')  # convert safely\n",
+        ")"
+      ],
+      "metadata": {
+        "id": "l7OMzbbSFI2K"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df.info()"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "bPKRC36xD1KS",
+        "outputId": "c0add091-96c0-4c99-a0f2-02a79eff1cf9"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "<class 'pandas.core.frame.DataFrame'>\n",
+            "Index: 14307 entries, 0 to 14306\n",
+            "Data columns (total 16 columns):\n",
+            " #   Column         Non-Null Count  Dtype  \n",
+            "---  ------         --------------  -----  \n",
+            " 0   ship_mode      14307 non-null  object \n",
+            " 1   segment        14307 non-null  object \n",
+            " 2   state          14307 non-null  object \n",
+            " 3   country        14307 non-null  object \n",
+            " 4   market         14307 non-null  object \n",
+            " 5   region         14307 non-null  object \n",
+            " 6   product_id     14307 non-null  object \n",
+            " 7   category       14307 non-null  object \n",
+            " 8   sub_category   14307 non-null  object \n",
+            " 9   product_name   14307 non-null  object \n",
+            " 10  sales          14307 non-null  int64  \n",
+            " 11  quantity       14307 non-null  float64\n",
+            " 12  discount       14307 non-null  float64\n",
+            " 13  profit         14307 non-null  float64\n",
+            " 14  shipping_cost  14307 non-null  float64\n",
+            " 15  year           14307 non-null  float64\n",
+            "dtypes: float64(5), int64(1), object(10)\n",
+            "memory usage: 1.9+ MB\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [],
+      "metadata": {
+        "id": "eS0pgon-FH81"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df_clean['sales'] = df_clean['sales'].astype(float)"
+      ],
+      "metadata": {
+        "id": "Zcr19sZaEilz"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "num_cols = ['quantity', 'discount', 'shipping_cost', 'year  ', 'sales']\n",
+        "cat_cols = ['ship_mode', 'segment', 'state', 'country', 'market', 'region', 'product_id', 'category', 'sub_category', 'product_name']\n"
+      ],
+      "metadata": {
+        "id": "GSbhqxjBEEhD"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "from sklearn.model_selection import train_test_split\n",
+        "from sklearn.pipeline import Pipeline\n",
+        "from sklearn.compose import ColumnTransformer\n",
+        "from sklearn.impute import SimpleImputer\n",
+        "from sklearn.preprocessing import OneHotEncoder"
+      ],
+      "metadata": {
+        "id": "EEfB8hR_CynT"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "ColumnTransformer(transformers=[('col_tnf',OneHotEncoder(sparse_output=False,drop='first'),[0,1,2,3,4,5,6,7,8,9])],remainder='passthrough')"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 149
+        },
+        "id": "2BwoOloYG3HS",
+        "outputId": "e729636b-f083-4e60-89cd-0ea5be94ec28"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "ColumnTransformer(remainder='passthrough',\n",
+              "                  transformers=[('col_tnf',\n",
+              "                                 OneHotEncoder(drop='first',\n",
+              "                                               sparse_output=False),\n",
+              "                                 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9])])"
+            ],
+            "text/html": [
+              "<style>#sk-container-id-1 {\n",
+              "  /* Definition of color scheme common for light and dark mode */\n",
+              "  --sklearn-color-text: #000;\n",
+              "  --sklearn-color-text-muted: #666;\n",
+              "  --sklearn-color-line: gray;\n",
+              "  /* Definition of color scheme for unfitted estimators */\n",
+              "  --sklearn-color-unfitted-level-0: #fff5e6;\n",
+              "  --sklearn-color-unfitted-level-1: #f6e4d2;\n",
+              "  --sklearn-color-unfitted-level-2: #ffe0b3;\n",
+              "  --sklearn-color-unfitted-level-3: chocolate;\n",
+              "  /* Definition of color scheme for fitted estimators */\n",
+              "  --sklearn-color-fitted-level-0: #f0f8ff;\n",
+              "  --sklearn-color-fitted-level-1: #d4ebff;\n",
+              "  --sklearn-color-fitted-level-2: #b3dbfd;\n",
+              "  --sklearn-color-fitted-level-3: cornflowerblue;\n",
+              "\n",
+              "  /* Specific color for light theme */\n",
+              "  --sklearn-color-text-on-default-background: var(--sg-text-color, var(--theme-code-foreground, var(--jp-content-font-color1, black)));\n",
+              "  --sklearn-color-background: var(--sg-background-color, var(--theme-background, var(--jp-layout-color0, white)));\n",
+              "  --sklearn-color-border-box: var(--sg-text-color, var(--theme-code-foreground, var(--jp-content-font-color1, black)));\n",
+              "  --sklearn-color-icon: #696969;\n",
+              "\n",
+              "  @media (prefers-color-scheme: dark) {\n",
+              "    /* Redefinition of color scheme for dark theme */\n",
+              "    --sklearn-color-text-on-default-background: var(--sg-text-color, var(--theme-code-foreground, var(--jp-content-font-color1, white)));\n",
+              "    --sklearn-color-background: var(--sg-background-color, var(--theme-background, var(--jp-layout-color0, #111)));\n",
+              "    --sklearn-color-border-box: var(--sg-text-color, var(--theme-code-foreground, var(--jp-content-font-color1, white)));\n",
+              "    --sklearn-color-icon: #878787;\n",
+              "  }\n",
+              "}\n",
+              "\n",
+              "#sk-container-id-1 {\n",
+              "  color: var(--sklearn-color-text);\n",
+              "}\n",
+              "\n",
+              "#sk-container-id-1 pre {\n",
+              "  padding: 0;\n",
+              "}\n",
+              "\n",
+              "#sk-container-id-1 input.sk-hidden--visually {\n",
+              "  border: 0;\n",
+              "  clip: rect(1px 1px 1px 1px);\n",
+              "  clip: rect(1px, 1px, 1px, 1px);\n",
+              "  height: 1px;\n",
+              "  margin: -1px;\n",
+              "  overflow: hidden;\n",
+              "  padding: 0;\n",
+              "  position: absolute;\n",
+              "  width: 1px;\n",
+              "}\n",
+              "\n",
+              "#sk-container-id-1 div.sk-dashed-wrapped {\n",
+              "  border: 1px dashed var(--sklearn-color-line);\n",
+              "  margin: 0 0.4em 0.5em 0.4em;\n",
+              "  box-sizing: border-box;\n",
+              "  padding-bottom: 0.4em;\n",
+              "  background-color: var(--sklearn-color-background);\n",
+              "}\n",
+              "\n",
+              "#sk-container-id-1 div.sk-container {\n",
+              "  /* jupyter's `normalize.less` sets `[hidden] { display: none; }`\n",
+              "     but bootstrap.min.css set `[hidden] { display: none !important; }`\n",
+              "     so we also need the `!important` here to be able to override the\n",
+              "     default hidden behavior on the sphinx rendered scikit-learn.org.\n",
+              "     See: https://github.com/scikit-learn/scikit-learn/issues/21755 */\n",
+              "  display: inline-block !important;\n",
+              "  position: relative;\n",
+              "}\n",
+              "\n",
+              "#sk-container-id-1 div.sk-text-repr-fallback {\n",
+              "  display: none;\n",
+              "}\n",
+              "\n",
+              "div.sk-parallel-item,\n",
+              "div.sk-serial,\n",
+              "div.sk-item {\n",
+              "  /* draw centered vertical line to link estimators */\n",
+              "  background-image: linear-gradient(var(--sklearn-color-text-on-default-background), var(--sklearn-color-text-on-default-background));\n",
+              "  background-size: 2px 100%;\n",
+              "  background-repeat: no-repeat;\n",
+              "  background-position: center center;\n",
+              "}\n",
+              "\n",
+              "/* Parallel-specific style estimator block */\n",
+              "\n",
+              "#sk-container-id-1 div.sk-parallel-item::after {\n",
+              "  content: \"\";\n",
+              "  width: 100%;\n",
+              "  border-bottom: 2px solid var(--sklearn-color-text-on-default-background);\n",
+              "  flex-grow: 1;\n",
+              "}\n",
+              "\n",
+              "#sk-container-id-1 div.sk-parallel {\n",
+              "  display: flex;\n",
+              "  align-items: stretch;\n",
+              "  justify-content: center;\n",
+              "  background-color: var(--sklearn-color-background);\n",
+              "  position: relative;\n",
+              "}\n",
+              "\n",
+              "#sk-container-id-1 div.sk-parallel-item {\n",
+              "  display: flex;\n",
+              "  flex-direction: column;\n",
+              "}\n",
+              "\n",
+              "#sk-container-id-1 div.sk-parallel-item:first-child::after {\n",
+              "  align-self: flex-end;\n",
+              "  width: 50%;\n",
+              "}\n",
+              "\n",
+              "#sk-container-id-1 div.sk-parallel-item:last-child::after {\n",
+              "  align-self: flex-start;\n",
+              "  width: 50%;\n",
+              "}\n",
+              "\n",
+              "#sk-container-id-1 div.sk-parallel-item:only-child::after {\n",
+              "  width: 0;\n",
+              "}\n",
+              "\n",
+              "/* Serial-specific style estimator block */\n",
+              "\n",
+              "#sk-container-id-1 div.sk-serial {\n",
+              "  display: flex;\n",
+              "  flex-direction: column;\n",
+              "  align-items: center;\n",
+              "  background-color: var(--sklearn-color-background);\n",
+              "  padding-right: 1em;\n",
+              "  padding-left: 1em;\n",
+              "}\n",
+              "\n",
+              "\n",
+              "/* Toggleable style: style used for estimator/Pipeline/ColumnTransformer box that is\n",
+              "clickable and can be expanded/collapsed.\n",
+              "- Pipeline and ColumnTransformer use this feature and define the default style\n",
+              "- Estimators will overwrite some part of the style using the `sk-estimator` class\n",
+              "*/\n",
+              "\n",
+              "/* Pipeline and ColumnTransformer style (default) */\n",
+              "\n",
+              "#sk-container-id-1 div.sk-toggleable {\n",
+              "  /* Default theme specific background. It is overwritten whether we have a\n",
+              "  specific estimator or a Pipeline/ColumnTransformer */\n",
+              "  background-color: var(--sklearn-color-background);\n",
+              "}\n",
+              "\n",
+              "/* Toggleable label */\n",
+              "#sk-container-id-1 label.sk-toggleable__label {\n",
+              "  cursor: pointer;\n",
+              "  display: flex;\n",
+              "  width: 100%;\n",
+              "  margin-bottom: 0;\n",
+              "  padding: 0.5em;\n",
+              "  box-sizing: border-box;\n",
+              "  text-align: center;\n",
+              "  align-items: start;\n",
+              "  justify-content: space-between;\n",
+              "  gap: 0.5em;\n",
+              "}\n",
+              "\n",
+              "#sk-container-id-1 label.sk-toggleable__label .caption {\n",
+              "  font-size: 0.6rem;\n",
+              "  font-weight: lighter;\n",
+              "  color: var(--sklearn-color-text-muted);\n",
+              "}\n",
+              "\n",
+              "#sk-container-id-1 label.sk-toggleable__label-arrow:before {\n",
+              "  /* Arrow on the left of the label */\n",
+              "  content: \"▸\";\n",
+              "  float: left;\n",
+              "  margin-right: 0.25em;\n",
+              "  color: var(--sklearn-color-icon);\n",
+              "}\n",
+              "\n",
+              "#sk-container-id-1 label.sk-toggleable__label-arrow:hover:before {\n",
+              "  color: var(--sklearn-color-text);\n",
+              "}\n",
+              "\n",
+              "/* Toggleable content - dropdown */\n",
+              "\n",
+              "#sk-container-id-1 div.sk-toggleable__content {\n",
+              "  max-height: 0;\n",
+              "  max-width: 0;\n",
+              "  overflow: hidden;\n",
+              "  text-align: left;\n",
+              "  /* unfitted */\n",
+              "  background-color: var(--sklearn-color-unfitted-level-0);\n",
+              "}\n",
+              "\n",
+              "#sk-container-id-1 div.sk-toggleable__content.fitted {\n",
+              "  /* fitted */\n",
+              "  background-color: var(--sklearn-color-fitted-level-0);\n",
+              "}\n",
+              "\n",
+              "#sk-container-id-1 div.sk-toggleable__content pre {\n",
+              "  margin: 0.2em;\n",
+              "  border-radius: 0.25em;\n",
+              "  color: var(--sklearn-color-text);\n",
+              "  /* unfitted */\n",
+              "  background-color: var(--sklearn-color-unfitted-level-0);\n",
+              "}\n",
+              "\n",
+              "#sk-container-id-1 div.sk-toggleable__content.fitted pre {\n",
+              "  /* unfitted */\n",
+              "  background-color: var(--sklearn-color-fitted-level-0);\n",
+              "}\n",
+              "\n",
+              "#sk-container-id-1 input.sk-toggleable__control:checked~div.sk-toggleable__content {\n",
+              "  /* Expand drop-down */\n",
+              "  max-height: 200px;\n",
+              "  max-width: 100%;\n",
+              "  overflow: auto;\n",
+              "}\n",
+              "\n",
+              "#sk-container-id-1 input.sk-toggleable__control:checked~label.sk-toggleable__label-arrow:before {\n",
+              "  content: \"▾\";\n",
+              "}\n",
+              "\n",
+              "/* Pipeline/ColumnTransformer-specific style */\n",
+              "\n",
+              "#sk-container-id-1 div.sk-label input.sk-toggleable__control:checked~label.sk-toggleable__label {\n",
+              "  color: var(--sklearn-color-text);\n",
+              "  background-color: var(--sklearn-color-unfitted-level-2);\n",
+              "}\n",
+              "\n",
+              "#sk-container-id-1 div.sk-label.fitted input.sk-toggleable__control:checked~label.sk-toggleable__label {\n",
+              "  background-color: var(--sklearn-color-fitted-level-2);\n",
+              "}\n",
+              "\n",
+              "/* Estimator-specific style */\n",
+              "\n",
+              "/* Colorize estimator box */\n",
+              "#sk-container-id-1 div.sk-estimator input.sk-toggleable__control:checked~label.sk-toggleable__label {\n",
+              "  /* unfitted */\n",
+              "  background-color: var(--sklearn-color-unfitted-level-2);\n",
+              "}\n",
+              "\n",
+              "#sk-container-id-1 div.sk-estimator.fitted input.sk-toggleable__control:checked~label.sk-toggleable__label {\n",
+              "  /* fitted */\n",
+              "  background-color: var(--sklearn-color-fitted-level-2);\n",
+              "}\n",
+              "\n",
+              "#sk-container-id-1 div.sk-label label.sk-toggleable__label,\n",
+              "#sk-container-id-1 div.sk-label label {\n",
+              "  /* The background is the default theme color */\n",
+              "  color: var(--sklearn-color-text-on-default-background);\n",
+              "}\n",
+              "\n",
+              "/* On hover, darken the color of the background */\n",
+              "#sk-container-id-1 div.sk-label:hover label.sk-toggleable__label {\n",
+              "  color: var(--sklearn-color-text);\n",
+              "  background-color: var(--sklearn-color-unfitted-level-2);\n",
+              "}\n",
+              "\n",
+              "/* Label box, darken color on hover, fitted */\n",
+              "#sk-container-id-1 div.sk-label.fitted:hover label.sk-toggleable__label.fitted {\n",
+              "  color: var(--sklearn-color-text);\n",
+              "  background-color: var(--sklearn-color-fitted-level-2);\n",
+              "}\n",
+              "\n",
+              "/* Estimator label */\n",
+              "\n",
+              "#sk-container-id-1 div.sk-label label {\n",
+              "  font-family: monospace;\n",
+              "  font-weight: bold;\n",
+              "  display: inline-block;\n",
+              "  line-height: 1.2em;\n",
+              "}\n",
+              "\n",
+              "#sk-container-id-1 div.sk-label-container {\n",
+              "  text-align: center;\n",
+              "}\n",
+              "\n",
+              "/* Estimator-specific */\n",
+              "#sk-container-id-1 div.sk-estimator {\n",
+              "  font-family: monospace;\n",
+              "  border: 1px dotted var(--sklearn-color-border-box);\n",
+              "  border-radius: 0.25em;\n",
+              "  box-sizing: border-box;\n",
+              "  margin-bottom: 0.5em;\n",
+              "  /* unfitted */\n",
+              "  background-color: var(--sklearn-color-unfitted-level-0);\n",
+              "}\n",
+              "\n",
+              "#sk-container-id-1 div.sk-estimator.fitted {\n",
+              "  /* fitted */\n",
+              "  background-color: var(--sklearn-color-fitted-level-0);\n",
+              "}\n",
+              "\n",
+              "/* on hover */\n",
+              "#sk-container-id-1 div.sk-estimator:hover {\n",
+              "  /* unfitted */\n",
+              "  background-color: var(--sklearn-color-unfitted-level-2);\n",
+              "}\n",
+              "\n",
+              "#sk-container-id-1 div.sk-estimator.fitted:hover {\n",
+              "  /* fitted */\n",
+              "  background-color: var(--sklearn-color-fitted-level-2);\n",
+              "}\n",
+              "\n",
+              "/* Specification for estimator info (e.g. \"i\" and \"?\") */\n",
+              "\n",
+              "/* Common style for \"i\" and \"?\" */\n",
+              "\n",
+              ".sk-estimator-doc-link,\n",
+              "a:link.sk-estimator-doc-link,\n",
+              "a:visited.sk-estimator-doc-link {\n",
+              "  float: right;\n",
+              "  font-size: smaller;\n",
+              "  line-height: 1em;\n",
+              "  font-family: monospace;\n",
+              "  background-color: var(--sklearn-color-background);\n",
+              "  border-radius: 1em;\n",
+              "  height: 1em;\n",
+              "  width: 1em;\n",
+              "  text-decoration: none !important;\n",
+              "  margin-left: 0.5em;\n",
+              "  text-align: center;\n",
+              "  /* unfitted */\n",
+              "  border: var(--sklearn-color-unfitted-level-1) 1pt solid;\n",
+              "  color: var(--sklearn-color-unfitted-level-1);\n",
+              "}\n",
+              "\n",
+              ".sk-estimator-doc-link.fitted,\n",
+              "a:link.sk-estimator-doc-link.fitted,\n",
+              "a:visited.sk-estimator-doc-link.fitted {\n",
+              "  /* fitted */\n",
+              "  border: var(--sklearn-color-fitted-level-1) 1pt solid;\n",
+              "  color: var(--sklearn-color-fitted-level-1);\n",
+              "}\n",
+              "\n",
+              "/* On hover */\n",
+              "div.sk-estimator:hover .sk-estimator-doc-link:hover,\n",
+              ".sk-estimator-doc-link:hover,\n",
+              "div.sk-label-container:hover .sk-estimator-doc-link:hover,\n",
+              ".sk-estimator-doc-link:hover {\n",
+              "  /* unfitted */\n",
+              "  background-color: var(--sklearn-color-unfitted-level-3);\n",
+              "  color: var(--sklearn-color-background);\n",
+              "  text-decoration: none;\n",
+              "}\n",
+              "\n",
+              "div.sk-estimator.fitted:hover .sk-estimator-doc-link.fitted:hover,\n",
+              ".sk-estimator-doc-link.fitted:hover,\n",
+              "div.sk-label-container:hover .sk-estimator-doc-link.fitted:hover,\n",
+              ".sk-estimator-doc-link.fitted:hover {\n",
+              "  /* fitted */\n",
+              "  background-color: var(--sklearn-color-fitted-level-3);\n",
+              "  color: var(--sklearn-color-background);\n",
+              "  text-decoration: none;\n",
+              "}\n",
+              "\n",
+              "/* Span, style for the box shown on hovering the info icon */\n",
+              ".sk-estimator-doc-link span {\n",
+              "  display: none;\n",
+              "  z-index: 9999;\n",
+              "  position: relative;\n",
+              "  font-weight: normal;\n",
+              "  right: .2ex;\n",
+              "  padding: .5ex;\n",
+              "  margin: .5ex;\n",
+              "  width: min-content;\n",
+              "  min-width: 20ex;\n",
+              "  max-width: 50ex;\n",
+              "  color: var(--sklearn-color-text);\n",
+              "  box-shadow: 2pt 2pt 4pt #999;\n",
+              "  /* unfitted */\n",
+              "  background: var(--sklearn-color-unfitted-level-0);\n",
+              "  border: .5pt solid var(--sklearn-color-unfitted-level-3);\n",
+              "}\n",
+              "\n",
+              ".sk-estimator-doc-link.fitted span {\n",
+              "  /* fitted */\n",
+              "  background: var(--sklearn-color-fitted-level-0);\n",
+              "  border: var(--sklearn-color-fitted-level-3);\n",
+              "}\n",
+              "\n",
+              ".sk-estimator-doc-link:hover span {\n",
+              "  display: block;\n",
+              "}\n",
+              "\n",
+              "/* \"?\"-specific style due to the `<a>` HTML tag */\n",
+              "\n",
+              "#sk-container-id-1 a.estimator_doc_link {\n",
+              "  float: right;\n",
+              "  font-size: 1rem;\n",
+              "  line-height: 1em;\n",
+              "  font-family: monospace;\n",
+              "  background-color: var(--sklearn-color-background);\n",
+              "  border-radius: 1rem;\n",
+              "  height: 1rem;\n",
+              "  width: 1rem;\n",
+              "  text-decoration: none;\n",
+              "  /* unfitted */\n",
+              "  color: var(--sklearn-color-unfitted-level-1);\n",
+              "  border: var(--sklearn-color-unfitted-level-1) 1pt solid;\n",
+              "}\n",
+              "\n",
+              "#sk-container-id-1 a.estimator_doc_link.fitted {\n",
+              "  /* fitted */\n",
+              "  border: var(--sklearn-color-fitted-level-1) 1pt solid;\n",
+              "  color: var(--sklearn-color-fitted-level-1);\n",
+              "}\n",
+              "\n",
+              "/* On hover */\n",
+              "#sk-container-id-1 a.estimator_doc_link:hover {\n",
+              "  /* unfitted */\n",
+              "  background-color: var(--sklearn-color-unfitted-level-3);\n",
+              "  color: var(--sklearn-color-background);\n",
+              "  text-decoration: none;\n",
+              "}\n",
+              "\n",
+              "#sk-container-id-1 a.estimator_doc_link.fitted:hover {\n",
+              "  /* fitted */\n",
+              "  background-color: var(--sklearn-color-fitted-level-3);\n",
+              "}\n",
+              "</style><div id=\"sk-container-id-1\" class=\"sk-top-container\"><div class=\"sk-text-repr-fallback\"><pre>ColumnTransformer(remainder=&#x27;passthrough&#x27;,\n",
+              "                  transformers=[(&#x27;col_tnf&#x27;,\n",
+              "                                 OneHotEncoder(drop=&#x27;first&#x27;,\n",
+              "                                               sparse_output=False),\n",
+              "                                 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9])])</pre><b>In a Jupyter environment, please rerun this cell to show the HTML representation or trust the notebook. <br />On GitHub, the HTML representation is unable to render, please try loading this page with nbviewer.org.</b></div><div class=\"sk-container\" hidden><div class=\"sk-item sk-dashed-wrapped\"><div class=\"sk-label-container\"><div class=\"sk-label  sk-toggleable\"><input class=\"sk-toggleable__control sk-hidden--visually\" id=\"sk-estimator-id-1\" type=\"checkbox\" ><label for=\"sk-estimator-id-1\" class=\"sk-toggleable__label  sk-toggleable__label-arrow\"><div><div>ColumnTransformer</div></div><div><a class=\"sk-estimator-doc-link \" rel=\"noreferrer\" target=\"_blank\" href=\"https://scikit-learn.org/1.6/modules/generated/sklearn.compose.ColumnTransformer.html\">?<span>Documentation for ColumnTransformer</span></a><span class=\"sk-estimator-doc-link \">i<span>Not fitted</span></span></div></label><div class=\"sk-toggleable__content \"><pre>ColumnTransformer(remainder=&#x27;passthrough&#x27;,\n",
+              "                  transformers=[(&#x27;col_tnf&#x27;,\n",
+              "                                 OneHotEncoder(drop=&#x27;first&#x27;,\n",
+              "                                               sparse_output=False),\n",
+              "                                 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9])])</pre></div> </div></div><div class=\"sk-parallel\"><div class=\"sk-parallel-item\"><div class=\"sk-item\"><div class=\"sk-label-container\"><div class=\"sk-label  sk-toggleable\"><input class=\"sk-toggleable__control sk-hidden--visually\" id=\"sk-estimator-id-2\" type=\"checkbox\" ><label for=\"sk-estimator-id-2\" class=\"sk-toggleable__label  sk-toggleable__label-arrow\"><div><div>col_tnf</div></div></label><div class=\"sk-toggleable__content \"><pre>[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]</pre></div> </div></div><div class=\"sk-serial\"><div class=\"sk-item\"><div class=\"sk-estimator  sk-toggleable\"><input class=\"sk-toggleable__control sk-hidden--visually\" id=\"sk-estimator-id-3\" type=\"checkbox\" ><label for=\"sk-estimator-id-3\" class=\"sk-toggleable__label  sk-toggleable__label-arrow\"><div><div>OneHotEncoder</div></div><div><a class=\"sk-estimator-doc-link \" rel=\"noreferrer\" target=\"_blank\" href=\"https://scikit-learn.org/1.6/modules/generated/sklearn.preprocessing.OneHotEncoder.html\">?<span>Documentation for OneHotEncoder</span></a></div></label><div class=\"sk-toggleable__content \"><pre>OneHotEncoder(drop=&#x27;first&#x27;, sparse_output=False)</pre></div> </div></div></div></div></div><div class=\"sk-parallel-item\"><div class=\"sk-item\"><div class=\"sk-label-container\"><div class=\"sk-label  sk-toggleable\"><input class=\"sk-toggleable__control sk-hidden--visually\" id=\"sk-estimator-id-4\" type=\"checkbox\" ><label for=\"sk-estimator-id-4\" class=\"sk-toggleable__label  sk-toggleable__label-arrow\"><div><div>remainder</div></div></label><div class=\"sk-toggleable__content \"><pre></pre></div> </div></div><div class=\"sk-serial\"><div class=\"sk-item\"><div class=\"sk-estimator  sk-toggleable\"><input class=\"sk-toggleable__control sk-hidden--visually\" id=\"sk-estimator-id-5\" type=\"checkbox\" ><label for=\"sk-estimator-id-5\" class=\"sk-toggleable__label  sk-toggleable__label-arrow\"><div><div>passthrough</div></div></label><div class=\"sk-toggleable__content \"><pre>passthrough</pre></div> </div></div></div></div></div></div></div></div></div>"
+            ]
+          },
+          "metadata": {},
+          "execution_count": 68
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "X = df.drop('sales', axis=1)\n",
+        "y = df['sales']"
+      ],
+      "metadata": {
+        "id": "dQvKwV4fHunR"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "X_train, X_test, y_train, y_test = train_test_split(\n",
+        "    X, y, test_size=0.10, random_state=42\n",
+        ")"
+      ],
+      "metadata": {
+        "id": "q4kya6t9IPbi"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "ct = ColumnTransformer(\n",
+        "    transformers=[\n",
+        "        ('num', SimpleImputer(strategy='mean'))\n",
+        "    ]\n",
+        ")"
+      ],
+      "metadata": {
+        "id": "H8UdzIcnIS-7"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "X_train = pd.get_dummies(X_train)\n",
+        "X_test = pd.get_dummies(X_test)"
+      ],
+      "metadata": {
+        "id": "B6FN7FvTI59B"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "X_train, X_test = X_train.align(X_test, join='left', axis=1, fill_value=0)"
+      ],
+      "metadata": {
+        "id": "APvyfSiPJRO5"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "from sklearn.linear_model import LogisticRegression\n",
+        "from sklearn.svm import SVC\n",
+        "from sklearn.naive_bayes import MultinomialNB\n",
+        "from sklearn.tree import DecisionTreeClassifier\n",
+        "from sklearn.neighbors import KNeighborsClassifier\n",
+        "from sklearn.ensemble import RandomForestClassifier\n",
+        "from sklearn.ensemble import AdaBoostClassifier\n",
+        "from sklearn.ensemble import BaggingClassifier\n",
+        "from sklearn.ensemble import ExtraTreesClassifier\n",
+        "from sklearn.ensemble import GradientBoostingClassifier\n",
+        "from xgboost import XGBClassifier\n"
+      ],
+      "metadata": {
+        "id": "ii5KKgXOJ3n5"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "svc = SVC(kernel='sigmoid', gamma=1.0)\n",
+        "knc = KNeighborsClassifier()\n",
+        "mnb = MultinomialNB()\n",
+        "dtc = DecisionTreeClassifier(max_depth=5)\n",
+        "lrc = LogisticRegression(solver='liblinear', penalty='11')\n",
+        "rfc = RandomForestClassifier(n_estimators=50, random_state=2)\n",
+        "abc = AdaBoostClassifier(n_estimators=50, random_state=2)\n",
+        "bc = BaggingClassifier(n_estimators=50, random_state=2)\n",
+        "etc = ExtraTreesClassifier(n_estimators=50, random_state=2)\n",
+        "gbdt = GradientBoostingClassifier(n_estimators=50, random_state=2)\n",
+        "xgb = XGBClassifier(n_estimators=50, random_state=2)"
+      ],
+      "metadata": {
+        "id": "NITHN9LfLFfh"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "clfs = {\n",
+        "    'SVC' : svc,\n",
+        "    'KN' : knc,\n",
+        "    'NB' : mnb,\n",
+        "    'DT' : dtc,\n",
+        "    'LR' : lrc,\n",
+        "    'RF' : rfc,\n",
+        "    'BGL' : bc,\n",
+        "    'ETC' : etc,\n",
+        "    'GBDT' : gbdt,\n",
+        "    'AdaBoost' : abc,\n",
+        "    'xgb' : xgb\n",
+        "\n",
+        "}"
+      ],
+      "metadata": {
+        "id": "spcRu2FFMpvB"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "from sklearn.metrics import accuracy_score, precision_score\n",
+        "\n",
+        "def train_classifier(clfs, X_train, y_train, X_test, y_test):\n",
+        "    clfs.fit(X_train, y_train)\n",
+        "\n",
+        "    y_pred = clfs.predict(X_test)\n",
+        "\n",
+        "    accuracy = accuracy_score(y_test, y_pred)\n",
+        "    precision = precision_score(y_test, y_pred)\n",
+        "\n",
+        "    return accuracy, precision"
+      ],
+      "metadata": {
+        "id": "O0mBVL13PHFp"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "print(\"For\" )"
+      ],
+      "metadata": {
+        "id": "BFonQS9pP5Br"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "accuracy_score = []\n",
+        "precision_score = []\n",
+        "for name,clfs in clfs.items():\n",
+        "  current_accuracy,current_precision = train_classifier(clfs, X_train,y_train,X_test,y_test)"
+      ],
+      "metadata": {
+        "id": "fYpsrX0AP5Em"
+      },
+      "execution_count": null,
+      "outputs": []
+    }
+  ]
+}
